@@ -36,6 +36,7 @@ dependencies = [
 name = "ai_integration"
 version = "1.2.2"
 dependencies = [
+ "common",
  "soroban-sdk",
 ]
 
@@ -1113,6 +1114,7 @@ checksum = "40404c3f5f511ec4da6fe866ddf6a717c309fdbb69fbbad7b0f3edab8f2e835f"
 name = "events"
 version = "1.2.2"
 dependencies = [
+ "common",
  "soroban-sdk",
 ]
 
@@ -1869,6 +1871,7 @@ name = "retinax-state-channel"
 version = "1.2.2"
 dependencies = [
  "common",
+ "ed25519-dalek",
  "soroban-sdk",
  "vision_records",
 ]
