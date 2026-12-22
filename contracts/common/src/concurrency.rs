@@ -637,8 +637,6 @@ mod tests {
     fn concurrent_operations_multi_actor_field_level_merge() {
         let env = Env::default();
         with_contract(&env, || {
-        fn concurrent_operations_multi_actor_field_level_merge() {
-            let env = Env::default();
             init_record_version(&env, 42, 10);
             set_resolution_strategy(&env, 42, &ResolutionStrategy::Merge);
 
@@ -699,8 +697,6 @@ mod tests {
     fn concurrent_operations_conflicting_field_detection() {
         let env = Env::default();
         with_contract(&env, || {
-        fn concurrent_operations_conflicting_field_detection() {
-            let env = Env::default();
             init_record_version(&env, 99, 10);
             set_resolution_strategy(&env, 99, &ResolutionStrategy::Merge);
 
@@ -757,8 +753,6 @@ mod tests {
     fn causality_tracking_across_occ_updates() {
         let env = Env::default();
         with_contract(&env, || {
-        fn causality_tracking_across_occ_updates() {
-            let env = Env::default();
             let initial_stamp = init_record_version(&env, 77, 10);
             assert_eq!(initial_stamp.version, 1);
             assert_eq!(initial_stamp.clock.get(10), 1);
@@ -803,8 +797,6 @@ mod tests {
     fn conflict_queue_bounded_by_max_size() {
         let env = Env::default();
         with_contract(&env, || {
-        fn conflict_queue_bounded_by_max_size() {
-            let env = Env::default();
             init_record_version(&env, 88, 10);
             set_resolution_strategy(&env, 88, &ResolutionStrategy::ManualReview);
 
@@ -831,8 +823,6 @@ mod tests {
     fn get_record_conflicts_filters_by_record_id() {
         let env = Env::default();
         with_contract(&env, || {
-        fn get_record_conflicts_filters_by_record_id() {
-            let env = Env::default();
             init_record_version(&env, 101, 10);
             init_record_version(&env, 202, 10);
             set_resolution_strategy(&env, 101, &ResolutionStrategy::ManualReview);
