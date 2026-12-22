@@ -402,13 +402,7 @@ fn enqueue_conflict(
 
     // Evict oldest entries if the queue exceeds the cap.
     while queue.len() > MAX_CONFLICT_QUEUE_SIZE {
-        let mut trimmed = Vec::new(env);
-        for i in 1..queue.len() {
-            if let Some(e) = queue.get(i) {
-                trimmed.push_back(e);
-            }
-        }
-        queue = trimmed;
+        queue.remove(0);
     }
 
     env.storage()
@@ -796,7 +790,9 @@ mod tests {
     #[test]
     fn conflict_queue_bounded_by_max_size() {
         let env = Env::default();
-        with_contract(&env, || {
+        let contract_id = env.register(MockContract, ());
+
+        env.as_contract(&contract_id, || {
             init_record_version(&env, 88, 10);
             set_resolution_strategy(&env, 88, &ResolutionStrategy::ManualReview);
 
@@ -806,17 +802,22 @@ mod tests {
             // Advance to version 2 so subsequent calls with expected_version=1 conflict.
             let _ = compare_and_swap(&env, 88, 1, 20, &provider, &fields);
 
-            // Enqueue MAX_CONFLICT_QUEUE_SIZE + 5 conflicts.
+            // Enqueue MAX_CONFLICT_QUEUE_SIZE + 5 conflicts, each as its own
+            // invocation under the default per-invocation budget.
             let total_conflicts = (MAX_CONFLICT_QUEUE_SIZE + 5) as usize;
             for _ in 0..total_conflicts {
-                let outcome = compare_and_swap(&env, 88, 1, 30, &provider, &fields);
+                env.cost_estimate().budget().reset_default();
+                let outcome = env.as_contract(&contract_id, || {
+                    compare_and_swap(&env, 88, 1, 30, &provider, &fields)
+                });
                 assert!(matches!(outcome, UpdateOutcome::Conflicted(_)));
             }
 
-            // The queue should be capped at MAX_CONFLICT_QUEUE_SIZE.
-            let pending = get_pending_conflicts(&env);
-            assert_eq!(pending.len(), MAX_CONFLICT_QUEUE_SIZE);
-    
+            env.cost_estimate().budget().reset_default();
+            env.as_contract(&contract_id, || {
+                let pending = get_pending_conflicts(&env);
+                assert_eq!(pending.len(), MAX_CONFLICT_QUEUE_SIZE);
+            });
         });
     }
     #[test]
